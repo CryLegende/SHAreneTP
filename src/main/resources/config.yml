@@ -1,3 +1,26 @@
+# SHAreneTP
+#
+# Téléporte un joueur à un point au hasard de l'arène. Un PNJ de l'arène lance /shatp <joueur> en console.
+#
+# Commandes (racine d'administration /sharenetp, console comprise sauf add) :
+#   /sharenetp tp <joueur>        Téléporte le joueur à un point au hasard (alias : /shatp <joueur>).
+#   /sharenetp add                Ajoute votre position aux points de l'arène (alias : /shatpadd).
+#   /sharenetp list               Liste les points numérotés.
+#   /sharenetp remove <numéro>    Retire un point ; les numéros suivants reculent d'un cran.
+#   /sharenetp reload             Recharge config.yml et messages.yml. Un fichier illisible ne change rien.
+#
+# Permissions (op par défaut) :
+#   sharenetp.admin            Parent de toutes les permissions d'administration :
+#     sharenetp.admin.tp         /sharenetp tp
+#     sharenetp.admin.add        /sharenetp add
+#     sharenetp.admin.list       /sharenetp list
+#     sharenetp.admin.remove     /sharenetp remove
+#     sharenetp.admin.reload     /sharenetp reload
+#
+# tpSound : son joué au joueur téléporté (nom de Sound ou clé, par exemple minecraft:entity.enderman.teleport).
+# locations : points de l'arène, écrits par /sharenetp add et remove. Ce sont des données : ne les modifier à la
+# main qu'avec le serveur arrêté ou suivi d'un /sharenetp reload. Les messages sont dans messages.yml.
+
 tpSound: ENTITY_ENDERMAN_TELEPORT
 locations:
   '0':

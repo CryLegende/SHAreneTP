@@ -20,10 +20,26 @@ Utilisé sur : **Opale**.
 
 ## Commandes
 
+Racine d'administration `/sharenetp` (console comprise sauf `add`). Sans argument, elle rappelle les sous-commandes que l'on a le droit d'utiliser.
+
 | Commande | Alias | Description | Permission |
 |---|---|---|---|
-| `/shatp` | — | Teleport to a random arena location. | `sharenetp.admin` |
-| `/shatpadd` | — | Add current location to arena locations. | `sharenetp.admin` |
+| `/sharenetp tp <joueur>` | `/shatp <joueur>` | Téléporte le joueur à un point au hasard de l'arène. Le PNJ de l'arène lance `shatp <joueur>` en console. | `sharenetp.admin.tp` |
+| `/sharenetp add` | `/shatpadd` | Ajoute la position du joueur aux points de l'arène. | `sharenetp.admin.add` |
+| `/sharenetp list` | — | Liste les points numérotés. | `sharenetp.admin.list` |
+| `/sharenetp remove <numéro>` | — | Retire un point ; les numéros suivants reculent d'un cran. | `sharenetp.admin.remove` |
+| `/sharenetp reload` | — | Recharge `config.yml` et `messages.yml`. Un fichier illisible ne change rien : le message donne le fichier et l'erreur. | `sharenetp.admin.reload` |
+
+## Permissions
+
+| Permission | Description | Par défaut |
+|---|---|---|
+| `sharenetp.admin` | Toute l'administration (parent des cinq permissions suivantes). | `op` |
+| `sharenetp.admin.tp` | `/sharenetp tp` et `/shatp`. | `op` |
+| `sharenetp.admin.add` | `/sharenetp add` et `/shatpadd`. | `op` |
+| `sharenetp.admin.list` | `/sharenetp list`. | `op` |
+| `sharenetp.admin.remove` | `/sharenetp remove`. | `op` |
+| `sharenetp.admin.reload` | `/sharenetp reload`. | `op` |
 
 ## Configuration
 
@@ -31,7 +47,8 @@ Fichiers par défaut repris du serveur (secrets remplacés par `CHANGE_ME`). Cli
 
 <pre>
 plugins/SHAreneTP/
-└── <a href="src/main/resources/config.yml">config.yml</a>
+├── <a href="src/main/resources/config.yml">config.yml</a>     son de téléportation et points de l'arène (données)
+└── <a href="src/main/resources/messages.yml">messages.yml</a>   messages du plugin
 </pre>
 
 ## Compilation

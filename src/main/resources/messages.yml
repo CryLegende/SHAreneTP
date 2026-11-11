@@ -1,0 +1,33 @@
+# Messages de SHAreneTP. Couleurs avec &.
+# Placeholders : %commands% (sous-commandes permises à l'expéditeur), %player%, %index%, %total%, %max%, %count%,
+# %world%, %x%, %y%, %z%, %file%, %error%.
+
+admin-usage: "&7&l« &e&lSH &8&l» &7Utilisation : &e/sharenetp <%commands%>&7."
+no-permission: "&7&l« &c&lSH &8&l» &cVous n'avez pas la permission d'utiliser cette commande."
+players-only: "&7&l« &c&lSH &8&l» &7Cette commande ne peut être utilisée que par un &cjoueur&7."
+
+# /sharenetp tp
+tp-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &e/sharenetp tp <joueur>&7."
+player-not-found: "&7&l« &c&lSH &8&l» &7Le joueur &c%player% &7n'est pas en ligne."
+no-points: "&7&l« &c&lSH &8&l» &7Aucun point d'arène : ajoutez-en avec &e/sharenetp add&7."
+
+# /sharenetp add
+add-done: "&7&l« &a&lSH &8&l» &7Point &a%index% &7ajouté à l'arène &8(&7%total% points&8)&7."
+
+# /sharenetp list
+list-header: "&7&l« &e&lSH &8&l» &7Points de l'arène : &e%total%"
+list-line: " &8• &e%index% &8: &7%world% %x% %y% %z%"
+list-more: " &8… et &7%count% &8autre(s)."
+list-empty: "&7&l« &e&lSH &8&l» &7Aucun point d'arène."
+
+# /sharenetp remove
+remove-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &e/sharenetp remove <numéro>&7."
+remove-invalid: "&7&l« &c&lSH &8&l» &7Numéro invalide : choisissez entre &c0 &7et &c%max%&7."
+remove-done: "&7&l« &a&lSH &8&l» &7Point &a%index% &7retiré &8(&7%total% points restants, les numéros suivants reculent d'un cran&8)&7."
+
+# /sharenetp reload
+reload-done: "&7&l« &a&lSH &8&l» &7Configuration rechargée &8(&a%total% &7points&8)&7."
+reload-error: "&7&l« &c&lSH &8&l» &cRechargement annulé&7 : &c%file% &7est illisible &8(&7%error%&8)&7. L'ancienne configuration reste en place."
+
+write-error: "&7&l« &c&lSH &8&l» &cconfig.yml n'a pas pu être écrit&7. Voir la console."
+config-unreadable: "&7&l« &c&lSH &8&l» &cconfig.yml est illisible&7 : corrigez-le puis faites &e/sharenetp reload&7."

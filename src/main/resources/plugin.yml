@@ -3,13 +3,37 @@ version: '${project.version}'
 main: org.Cry_Legende.sHAreneTP.SHAreneTP
 api-version: '1.20'
 author: Cry_Legende
+description: Téléporte un joueur à un point au hasard de l'arène.
 
 commands:
-  shatp:
-    description: Teleport to a random arena location.
-    usage: "/shatp <player>"
-    permission: sharenetp.admin
-  shatpadd:
-    description: Add current location to arena locations.
-    usage: "/shatp add"
-    permission: sharenetp.admin
+  sharenetp:
+    description: Administration de SHAreneTP (tp, add, list, remove, reload).
+    usage: /sharenetp <tp|add|list|remove|reload>
+    aliases: [shatp, shatpadd]
+    permission: sharenetp.admin.tp;sharenetp.admin.add;sharenetp.admin.list;sharenetp.admin.remove;sharenetp.admin.reload
+
+permissions:
+  sharenetp.admin:
+    description: Toute l'administration de SHAreneTP.
+    default: op
+    children:
+      sharenetp.admin.tp: true
+      sharenetp.admin.add: true
+      sharenetp.admin.list: true
+      sharenetp.admin.remove: true
+      sharenetp.admin.reload: true
+  sharenetp.admin.tp:
+    description: Téléporter un joueur à un point de l'arène (/sharenetp tp, ancien /shatp).
+    default: op
+  sharenetp.admin.add:
+    description: Ajouter la position courante aux points de l'arène (/sharenetp add, ancien /shatpadd).
+    default: op
+  sharenetp.admin.list:
+    description: Lister les points de l'arène (/sharenetp list).
+    default: op
+  sharenetp.admin.remove:
+    description: Retirer un point de l'arène (/sharenetp remove).
+    default: op
+  sharenetp.admin.reload:
+    description: Recharger config.yml et messages.yml (/sharenetp reload).
+    default: op
