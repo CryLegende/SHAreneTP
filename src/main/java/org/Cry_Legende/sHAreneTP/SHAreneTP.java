@@ -3,9 +3,6 @@ package org.Cry_Legende.sHAreneTP;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
-import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -241,10 +238,11 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         }
         Location tpLocation = arenaLocations.get(random.nextInt(arenaLocations.size()));
         target.teleport(tpLocation);
-        Sound tpSound = sound(config.getString("tpSound", "ENTITY_ENDERMAN_TELEPORT"));
+        String tpSoundText = config.getString("tpSound", "ENTITY_ENDERMAN_TELEPORT 0.3 1");
+        Son tpSound = Son.lire(tpSoundText);
         if (tpSound != null) {
-            target.playSound(tpLocation, tpSound, 1.0F, 1.0F);
-        } else {
+            tpSound.jouer(target);
+        } else if (!Son.muet(tpSoundText)) {
             getLogger().warning("Invalid 'tpSound' in config.yml: no sound played.");
         }
     }
@@ -363,18 +361,4 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         return List.of();
     }
 
-    /** Son lu en config : ancien nom (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup). */
-    static Sound sound(String raw) {
-        if (raw == null || raw.isBlank()) return null;
-        String s = raw.trim();
-        if (s.indexOf(':') >= 0 || s.indexOf('.') >= 0) {
-            NamespacedKey key = NamespacedKey.fromString(s.toLowerCase(Locale.ROOT));
-            return key == null ? null : Registry.SOUND_EVENT.get(key);
-        }
-        try {
-            return (Sound) Sound.class.getField(s.toUpperCase(Locale.ROOT)).get(null);
-        } catch (ReflectiveOperationException | ClassCastException e) {
-            return null;
-        }
-    }
 }

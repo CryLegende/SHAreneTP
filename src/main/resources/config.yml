@@ -17,11 +17,12 @@
 #     sharenetp.admin.remove     /sharenetp remove
 #     sharenetp.admin.reload     /sharenetp reload
 #
-# tpSound : son joué au joueur téléporté (nom de Sound ou clé, par exemple minecraft:entity.enderman.teleport).
+# tpSound : son joué au joueur téléporté, à lui seul : « NOM [volume] [hauteur] » (nom de Sound ou clé, par exemple
+# minecraft:entity.enderman.teleport), vide ou none = muet.
 # locations : points de l'arène, écrits par /sharenetp add et remove. Ce sont des données : ne les modifier à la
 # main qu'avec le serveur arrêté ou suivi d'un /sharenetp reload. Les messages sont dans messages.yml.
 
-tpSound: ENTITY_ENDERMAN_TELEPORT
+tpSound: "ENTITY_ENDERMAN_TELEPORT 0.3 1"
 locations:
   '0':
     ==: org.bukkit.Location
