@@ -23,6 +23,8 @@
 # main qu'avec le serveur arrêté ou suivi d'un /sharenetp reload. Les messages sont dans messages.yml.
 
 tpSound: "ENTITY_ENDERMAN_TELEPORT 0.3 1"
+# Nombre maximum de points affichés par /sharenetp list (les suivants sont comptés dans une dernière ligne).
+list-max-lines: 50
 locations:
   '0':
     ==: org.bukkit.Location

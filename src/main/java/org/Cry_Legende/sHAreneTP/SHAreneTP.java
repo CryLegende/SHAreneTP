@@ -31,7 +31,6 @@ import java.util.Random;
 public class SHAreneTP extends JavaPlugin implements TabExecutor {
 
     private static final List<String> SUBCOMMANDS = List.of("tp", "add", "list", "remove", "reload");
-    private static final int LIST_MAX_LINES = 50;
 
     private final List<Location> arenaLocations = new ArrayList<>();
     private final Random random = new Random();
@@ -76,22 +75,29 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             this.file = file;
         }
 
-        private static String summary(Exception cause) {
+        private static String summary(Exception error) {
+            // FichierConfig met le nom du fichier devant l'erreur YAML : seule l'erreur d'origine est gardée
+            Throwable cause = error instanceof InvalidConfigurationException && error.getCause() != null
+                ? error.getCause() : error;
             String text = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
             text = text.replaceAll("[\\s&§]+", " ").strip();
             return text.length() > 200 ? text.substring(0, 200) + "..." : text;
         }
     }
 
-    /** config.yml (tpSound et points d'arène), lu dans un objet à part. */
+    /**
+     * config.yml (tpSound et points d'arène), lu dans un objet à part et complété par les options nouvelles du jar.
+     * Les points sont des données : ceux d'exemple du jar ne sont jamais ajoutés au fichier, ni lus à la place d'une
+     * section absente.
+     */
     private YamlConfiguration readConfig() throws ConfigException {
-        File file = new File(getDataFolder(), "config.yml");
-        YamlConfiguration loaded = new YamlConfiguration();
+        YamlConfiguration loaded;
         try {
-            loaded.load(file);
+            loaded = FichierConfig.charger(this, "config.yml", "locations");
         } catch (IOException | InvalidConfigurationException e) {
             throw new ConfigException("config.yml", e);
         }
+        loaded.setDefaults(new YamlConfiguration());
         return loaded;
     }
 
@@ -103,20 +109,16 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         }
     }
 
-    /** messages.yml du serveur (créé depuis le jar s'il manque), complété par les valeurs du jar. */
+    /**
+     * messages.yml du serveur (créé depuis le jar s'il manque), complété par les messages nouveaux du jar et par ses
+     * valeurs.
+     */
     private YamlConfiguration readMessages() throws ConfigException {
-        File file = new File(getDataFolder(), "messages.yml");
-        if (!file.exists()) {
-            saveResource("messages.yml", false);
-        }
-        YamlConfiguration loaded = new YamlConfiguration();
         try {
-            loaded.load(file);
+            return FichierConfig.charger(this, "messages.yml");
         } catch (IOException | InvalidConfigurationException e) {
             throw new ConfigException("messages.yml", e);
         }
-        loaded.setDefaults(jarMessages());
-        return loaded;
     }
 
     private void apply(YamlConfiguration newConfig, YamlConfiguration newMessages) {
@@ -156,7 +158,10 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
     // ------------------------------------------------------------------ messages
 
     private String message(String key, String... placeholders) {
-        String text = messages.getString(key, key);
+        String text = messages.getString(key);
+        if (text == null) {
+            text = key;
+        }
         for (int i = 0; i + 1 < placeholders.length; i += 2) {
             text = text.replace(placeholders[i], placeholders[i + 1]);
         }
@@ -275,15 +280,16 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             return;
         }
         sender.sendMessage(message("list-header", "%total%", String.valueOf(arenaLocations.size())));
-        for (int i = 0; i < arenaLocations.size() && i < LIST_MAX_LINES; i++) {
+        int maxLines = Math.max(1, config.getInt("list-max-lines", 50));
+        for (int i = 0; i < arenaLocations.size() && i < maxLines; i++) {
             Location loc = arenaLocations.get(i);
             World world = loc.getWorld();
             sender.sendMessage(message("list-line", "%index%", String.valueOf(i),
-                "%world%", world == null ? "?" : world.getName(),
+                "%world%", world == null ? message("list-unknown-world") : world.getName(),
                 "%x%", String.valueOf(loc.getBlockX()), "%y%", String.valueOf(loc.getBlockY()), "%z%", String.valueOf(loc.getBlockZ())));
         }
-        if (arenaLocations.size() > LIST_MAX_LINES) {
-            sender.sendMessage(message("list-more", "%count%", String.valueOf(arenaLocations.size() - LIST_MAX_LINES)));
+        if (arenaLocations.size() > maxLines) {
+            sender.sendMessage(message("list-more", "%count%", String.valueOf(arenaLocations.size() - maxLines)));
         }
     }
 
