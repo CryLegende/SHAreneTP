@@ -53,7 +53,7 @@ public final class FichierConfig {
 
         YamlConfiguration config = new YamlConfiguration();
         try {
-            config.loadFromString(texte);
+            config.loadFromString(sansMondeCharge(texte));
         } catch (InvalidConfigurationException e) {
             throw new InvalidConfigurationException(nom + " : " + e.getMessage(), e);
         }
@@ -70,7 +70,7 @@ public final class FichierConfig {
                 Files.writeString(fichier.toPath(), fusion.texte, StandardCharsets.UTF_8,
                         StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
                 config = new YamlConfiguration();
-                config.loadFromString(fusion.texte);
+                config.loadFromString(sansMondeCharge(fusion.texte));
                 plugin.getLogger().info(nom + " : " + fusion.ajouts.size() + " option(s) ajoutée(s) : "
                         + String.join(", ", fusion.ajouts));
             } catch (IOException e) {
@@ -80,9 +80,18 @@ public final class FichierConfig {
         }
 
         YamlConfiguration defauts = new YamlConfiguration();
-        defauts.loadFromString(jar);
+        defauts.loadFromString(sansMondeCharge(jar));
         config.setDefaults(defauts);
         return config;
+    }
+
+    /**
+     * Les points écrits par les anciennes versions portent l'étiquette {@code ==: org.bukkit.Location} : Bukkit les lirait
+     * en cherchant le monde tout de suite (« unknown world » si ce monde n'est pas encore chargé, le point était perdu).
+     * Sans l'étiquette ce sont de simples sections monde/x/y/z/yaw/pitch, lues sans monde chargé.
+     */
+    static String sansMondeCharge(String texte) {
+        return texte.replaceAll("(?m)^[ \\t]*==:[ \\t]*org\\.bukkit\\.Location[ \\t]*\\r?\\n", "");
     }
 
     private static String lireJar(JavaPlugin plugin, String nom) throws IOException {

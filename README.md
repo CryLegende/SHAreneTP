@@ -18,6 +18,10 @@ Téléporte un joueur à un point au hasard de l'arène parmi une liste de point
 
 Utilisé sur : **Opale**.
 
+## Dépendances
+
+- Optionnelles : `SHWorlds`, `PhantomWorlds` (chargés avant lui pour que les mondes de l'arène existent)
+
 ## Commandes
 
 Racine d'administration `/sharenetp` (console comprise sauf `add`). Sans argument, elle rappelle les sous-commandes que l'on a le droit d'utiliser.
@@ -40,6 +44,10 @@ Racine d'administration `/sharenetp` (console comprise sauf `add`). Sans argumen
 | `sharenetp.admin.list` | `/sharenetp list`. | `op` |
 | `sharenetp.admin.remove` | `/sharenetp remove`. | `op` |
 | `sharenetp.admin.reload` | `/sharenetp reload`. | `op` |
+
+## Points d'arène
+
+Chaque point garde son monde par son nom (`world`, `x`, `y`, `z`, `yaw`, `pitch`) et le monde est cherché au moment de la téléportation : un monde pas encore chargé au démarrage (SHWorlds ou un autre) ne fait perdre aucun point, et un point dont le monde est absent est simplement laissé de côté. Les points écrits par les anciennes versions (`==: org.bukkit.Location`) sont lus tels quels et réécrits au nouveau format au prochain `add` ou `remove`.
 
 ## Configuration
 

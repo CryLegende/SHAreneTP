@@ -32,7 +32,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
 
     private static final List<String> SUBCOMMANDS = List.of("tp", "add", "list", "remove", "reload");
 
-    private final List<Location> arenaLocations = new ArrayList<>();
+    private final List<Point> arenaLocations = new ArrayList<>();
     private final Random random = new Random();
     private volatile YamlConfiguration config = new YamlConfiguration();
     private volatile YamlConfiguration messages = new YamlConfiguration();
@@ -128,15 +128,41 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         loadLocations();
     }
 
-    /** Points d'arène lus dans config.yml (section locations). Une entrée illisible est ignorée. */
+    /**
+     * Point de l'arène : nom du monde et coordonnées, jamais un monde chargé. Le monde est cherché à l'usage, donc un monde
+     * encore absent au démarrage (ou chargé après ce plugin, par SHWorlds ou un autre) ne fait perdre aucun point.
+     */
+    private record Point(String world, double x, double y, double z, float yaw, float pitch) {
+
+        static Point of(Location location) {
+            return new Point(location.getWorld() == null ? "" : location.getWorld().getName(),
+                location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
+        }
+
+        /** Le point dans son monde, ou null si ce monde n'est pas chargé. */
+        Location resolve() {
+            World found = Bukkit.getWorld(world);
+            return found == null ? null : new Location(found, x, y, z, yaw, pitch);
+        }
+    }
+
+    /**
+     * Points d'arène lus dans config.yml (section locations, un monde et des coordonnées par point). Une entrée illisible
+     * est ignorée et dite dans la console.
+     */
     private void loadLocations() {
-        List<Location> loaded = new ArrayList<>();
+        List<Point> loaded = new ArrayList<>();
         ConfigurationSection section = config.getConfigurationSection("locations");
         if (section != null) {
             for (String key : section.getKeys(false)) {
-                if (section.get(key) instanceof Location loc) {
-                    loaded.add(loc);
+                ConfigurationSection entry = section.getConfigurationSection(key);
+                String world = entry == null ? null : entry.getString("world");
+                if (world == null || world.isBlank() || !entry.isSet("x") || !entry.isSet("y") || !entry.isSet("z")) {
+                    getLogger().warning("locations." + key + " ignored: world, x, y and z are needed.");
+                    continue;
                 }
+                loaded.add(new Point(world, entry.getDouble("x"), entry.getDouble("y"), entry.getDouble("z"),
+                    (float) entry.getDouble("yaw"), (float) entry.getDouble("pitch")));
             }
         }
         arenaLocations.clear();
@@ -148,8 +174,14 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         YamlConfiguration current = config;
         current.set("locations", null);
         int index = 0;
-        for (Location loc : arenaLocations) {
-            current.set("locations." + index, loc);
+        for (Point point : arenaLocations) {
+            String path = "locations." + index + ".";
+            current.set(path + "world", point.world());
+            current.set(path + "x", point.x());
+            current.set(path + "y", point.y());
+            current.set(path + "z", point.z());
+            current.set(path + "yaw", (double) point.yaw());
+            current.set(path + "pitch", (double) point.pitch());
             index++;
         }
         current.save(new File(getDataFolder(), "config.yml"));
@@ -241,8 +273,19 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             sender.sendMessage(message("player-not-found", "%player%", args[0]));
             return;
         }
-        Location tpLocation = arenaLocations.get(random.nextInt(arenaLocations.size()));
-        target.teleport(tpLocation);
+        // Seuls les points dont le monde est chargé comptent : un monde absent ne bloque pas les autres
+        List<Location> usable = new ArrayList<>(arenaLocations.size());
+        for (Point point : arenaLocations) {
+            Location location = point.resolve();
+            if (location != null) {
+                usable.add(location);
+            }
+        }
+        if (usable.isEmpty()) {
+            sender.sendMessage(message("no-world-loaded"));
+            return;
+        }
+        target.teleport(usable.get(random.nextInt(usable.size())));
         String tpSoundText = config.getString("tpSound", "ENTITY_ENDERMAN_TELEPORT 0.3 1");
         Son tpSound = Son.lire(tpSoundText);
         if (tpSound != null) {
@@ -261,7 +304,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             sender.sendMessage(message("config-unreadable"));
             return;
         }
-        arenaLocations.add(player.getLocation());
+        arenaLocations.add(Point.of(player.getLocation()));
         try {
             saveLocations();
         } catch (IOException e) {
@@ -282,11 +325,11 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         sender.sendMessage(message("list-header", "%total%", String.valueOf(arenaLocations.size())));
         int maxLines = Math.max(1, config.getInt("list-max-lines", 50));
         for (int i = 0; i < arenaLocations.size() && i < maxLines; i++) {
-            Location loc = arenaLocations.get(i);
-            World world = loc.getWorld();
+            Point point = arenaLocations.get(i);
             sender.sendMessage(message("list-line", "%index%", String.valueOf(i),
-                "%world%", world == null ? message("list-unknown-world") : world.getName(),
-                "%x%", String.valueOf(loc.getBlockX()), "%y%", String.valueOf(loc.getBlockY()), "%z%", String.valueOf(loc.getBlockZ())));
+                "%world%", Bukkit.getWorld(point.world()) == null ? point.world() + " " + message("list-unknown-world") : point.world(),
+                "%x%", String.valueOf((int) Math.floor(point.x())), "%y%", String.valueOf((int) Math.floor(point.y())),
+                "%z%", String.valueOf((int) Math.floor(point.z()))));
         }
         if (arenaLocations.size() > maxLines) {
             sender.sendMessage(message("list-more", "%count%", String.valueOf(arenaLocations.size() - maxLines)));
@@ -312,7 +355,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             sender.sendMessage(message("remove-invalid", "%max%", String.valueOf(arenaLocations.size() - 1)));
             return;
         }
-        Location removed = arenaLocations.remove(index);
+        Point removed = arenaLocations.remove(index);
         try {
             saveLocations();
         } catch (IOException e) {

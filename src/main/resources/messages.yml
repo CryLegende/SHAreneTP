@@ -10,6 +10,7 @@ players-only: "&7&l« &c&lSH &8&l» &7Cette commande ne peut être utilisée que
 tp-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &e/sharenetp tp <joueur>&7."
 player-not-found: "&7&l« &c&lSH &8&l» &7Le joueur &c%player% &7n'est pas en ligne."
 no-points: "&7&l« &c&lSH &8&l» &7Aucun point d'arène : ajoutez-en avec &e/sharenetp add&7."
+no-world-loaded: "&7&l« &c&lSH &8&l» &7Aucun point d'arène dont le monde soit chargé."
 
 # /sharenetp add
 add-done: "&7&l« &a&lSH &8&l» &7Point &a%index% &7ajouté à l'arène &8(&7%total% points&8)&7."
@@ -18,7 +19,7 @@ add-done: "&7&l« &a&lSH &8&l» &7Point &a%index% &7ajouté à l'arène &8(&7%to
 list-header: "&7&l« &e&lSH &8&l» &7Points de l'arène : &e%total%"
 list-line: " &8• &e%index% &8: &7%world% %x% %y% %z%"
 list-more: " &8… et &7%count% &8autre(s)."
-# Mis à la place de %world% quand le monde d'un point n'est pas chargé.
+# Ajouté après le nom du monde d'un point quand ce monde n'est pas chargé.
 list-unknown-world: "?"
 list-empty: "&7&l« &e&lSH &8&l» &7Aucun point d'arène."
 
