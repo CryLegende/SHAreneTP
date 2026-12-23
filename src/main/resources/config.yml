@@ -1,6 +1,7 @@
 # SHAreneTP
 #
-# Téléporte un joueur à un point au hasard de l'arène. Un PNJ de l'arène lance /shatp <joueur> en console.
+# Téléporte un joueur à un point de l'arène, loin des joueurs qui s'y trouvent. Un PNJ de l'arène lance
+# /shatp <joueur> en console.
 #
 # Commandes (racine d'administration /sharenetp, console comprise sauf add) :
 #   /sharenetp tp <joueur>        Téléporte le joueur à un point au hasard (alias : /shatp <joueur>).
@@ -26,6 +27,10 @@
 # main qu'avec le serveur arrêté ou suivi d'un /sharenetp reload. Les messages sont dans messages.yml.
 
 tpSound: "ENTITY_ENDERMAN_TELEPORT 0.3 1"
+# Le joueur arrive à un point tiré au hasard parmi ceux qui sont les plus loin des combattants (joueurs vivants, en
+# survie ou en aventure, hors vanish). Ce nombre dit parmi combien de points tirer : 1 = toujours le plus éloigné, un
+# grand nombre = pur hasard. Personne dans l'arène : pur hasard.
+points-les-plus-eloignes: 3
 # Nombre maximum de points affichés par /sharenetp list (les suivants sont comptés dans une dernière ligne).
 list-max-lines: 50
 locations:

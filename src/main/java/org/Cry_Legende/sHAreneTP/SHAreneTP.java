@@ -2,6 +2,7 @@ package org.Cry_Legende.sHAreneTP;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.Command;
@@ -25,7 +26,7 @@ import java.util.Objects;
 import java.util.Random;
 
 /**
- * Téléporte un joueur à un point au hasard de l'arène. /sharenetp est la racine d'administration ; /shatp (téléporter)
+ * Téléporte un joueur à un point de l'arène, loin des combattants. /sharenetp est la racine d'administration ; /shatp (téléporter)
  * et /shatpadd (ajouter la position courante) restent des alias : le PNJ de l'arène lance « shatp <joueur> » en console.
  */
 public class SHAreneTP extends JavaPlugin implements TabExecutor {
@@ -285,7 +286,8 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             sender.sendMessage(message("no-world-loaded"));
             return;
         }
-        target.teleport(usable.get(random.nextInt(usable.size())));
+        target.teleport(usable.get(Eloignement.choisir(distances(usable, target),
+            config.getInt("points-les-plus-eloignes", 3), random)));
         String tpSoundText = config.getString("tpSound", "ENTITY_ENDERMAN_TELEPORT 0.3 1");
         Son tpSound = Son.lire(tpSoundText);
         if (tpSound != null) {
@@ -293,6 +295,36 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         } else if (!Son.muet(tpSoundText)) {
             getLogger().warning("Invalid 'tpSound' in config.yml: no sound played.");
         }
+    }
+
+    /**
+     * Pour chaque point, la distance au combattant le plus proche : un joueur vivant, en survie ou en aventure, hors
+     * vanish, dans le monde du point. Sans combattant, la distance est infinie et le tirage redevient un pur hasard.
+     */
+    private static double[] distances(List<Location> points, Player arriving) {
+        double[] distances = new double[points.size()];
+        for (int i = 0; i < distances.length; i++) {
+            Location point = points.get(i);
+            double closest = Double.POSITIVE_INFINITY;
+            for (Player player : point.getWorld().getPlayers()) {
+                if (player.equals(arriving) || player.isDead() || !fighting(player)) {
+                    continue;
+                }
+                Location at = player.getLocation();
+                double dx = at.getX() - point.getX();
+                double dy = at.getY() - point.getY();
+                double dz = at.getZ() - point.getZ();
+                closest = Math.min(closest, dx * dx + dy * dy + dz * dz);
+            }
+            distances[i] = closest;
+        }
+        return distances;
+    }
+
+    private static boolean fighting(Player player) {
+        GameMode mode = player.getGameMode();
+        return (mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE)
+            && player.getMetadata("vanished").stream().noneMatch(value -> value.asBoolean());
     }
 
     private void add(CommandSender sender) {
