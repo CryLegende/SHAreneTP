@@ -11,6 +11,8 @@ tp-usage: "&7&l« &c&lSH &8&l» &7Utilisation : &e/sharenetp tp <joueur>&7."
 player-not-found: "&7&l« &c&lSH &8&l» &7Le joueur &c%player% &7n'est pas en ligne."
 no-points: "&7&l« &c&lSH &8&l» &7Aucun point d'arène : ajoutez-en avec &e/sharenetp add&7."
 no-world-loaded: "&7&l« &c&lSH &8&l» &7Aucun point d'arène dont le monde soit chargé."
+# Un autre plugin a refusé la téléportation
+tp-refused: "&7&l« &c&lSH &8&l» &7Téléportation de &c%player% &crefusée &7par un autre plugin."
 
 # /sharenetp add
 add-done: "&7&l« &a&lSH &8&l» &7Point &a%index% &7ajouté à l'arène &8(&7%total% points&8)&7."

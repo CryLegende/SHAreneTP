@@ -47,7 +47,7 @@ Racine d'administration `/sharenetp` (console comprise sauf `add`). Sans argumen
 
 ## Points d'arène
 
-Chaque point garde son monde par son nom (`world`, `x`, `y`, `z`, `yaw`, `pitch`) et le monde est cherché au moment de la téléportation : un monde pas encore chargé au démarrage (SHWorlds ou un autre) ne fait perdre aucun point, et un point dont le monde est absent est simplement laissé de côté. Les points écrits par les anciennes versions (`==: org.bukkit.Location`) sont lus tels quels et réécrits au nouveau format au prochain `add` ou `remove`.
+Chaque point garde son monde par son nom (`world`, `x`, `y`, `z`, `yaw`, `pitch`) et le monde est cherché au moment de la téléportation : un monde pas encore chargé au démarrage (SHWorlds ou un autre) ne fait perdre aucun point, et un point dont le monde est absent est simplement laissé de côté. Un point bouché depuis par un bloc est laissé pour un autre, et la console dit lequel déplacer. Le morceau de monde du point est chargé hors du fil du jeu avant le départ. `add` et `remove` relisent `config.yml` avant d'y écrire : une option changée à la main reste. Les points des premières versions (`==: org.bukkit.Location`) sont convertis à la première lecture.
 
 ## Configuration
 

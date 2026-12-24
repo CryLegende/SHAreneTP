@@ -21,10 +21,9 @@
 # tpSound : son joué au joueur téléporté, à lui seul : « NOM [volume] [hauteur] » (nom de Sound ou clé, par exemple
 # minecraft:entity.enderman.teleport), vide ou none = muet.
 # locations : points de l'arène (monde, x, y, z, yaw, pitch), écrits par /sharenetp add et remove. Le monde est cherché
-# au moment de la téléportation : un monde pas encore chargé au démarrage ne fait perdre aucun point (les anciens points,
-# écrits avec « ==: org.bukkit.Location », sont lus tels quels et réécrits ainsi au prochain add ou remove).
-# Ce sont des données : ne les modifier à la
-# main qu'avec le serveur arrêté ou suivi d'un /sharenetp reload. Les messages sont dans messages.yml.
+# au moment de la téléportation : un monde pas encore chargé au démarrage ne fait perdre aucun point. Un point bouché par un bloc
+# est laissé de côté, la console dit lequel. Ce sont des données : ne les modifier à la main qu'avec le serveur arrêté ou suivi
+# d'un /sharenetp reload. Les messages sont dans messages.yml.
 
 tpSound: "ENTITY_ENDERMAN_TELEPORT 0.3 1"
 # Le joueur arrive à un point tiré au hasard parmi ceux qui sont les plus loin des combattants (joueurs vivants, en

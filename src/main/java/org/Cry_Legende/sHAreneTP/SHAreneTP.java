@@ -15,6 +15,7 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.BoundingBox;
 
 import java.io.File;
 import java.io.IOException;
@@ -311,8 +312,35 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             sender.sendMessage(message("no-world-loaded"));
             return;
         }
-        target.teleport(usable.get(Eloignement.choisir(distances(usable, target),
-            config.getInt("points-les-plus-eloignes", 3), random)));
+        arrive(sender, target, usable);
+    }
+
+    /** Choisit le point d'arrivée. Son morceau de monde, s'il n'est pas chargé, l'est hors du fil du jeu avant le départ. */
+    private void arrive(CommandSender sender, Player target, List<Location> points) {
+        Location point = points.get(Eloignement.choisir(distances(points, target), config.getInt("points-les-plus-eloignes", 3), random));
+        if (point.isChunkLoaded()) {
+            land(sender, target, point, points);
+        } else {
+            point.getWorld().getChunkAtAsync(point).whenComplete((chunk, error) ->
+                target.getScheduler().run(this, task -> land(sender, target, point, points), null));
+        }
+    }
+
+    /** Un point bouché depuis son enregistrement (décor, construction) est laissé pour un autre ; le dernier est pris quand même. */
+    private void land(CommandSender sender, Player target, Location point, List<Location> points) {
+        if (points.size() > 1 && !isFree(point)) {
+            getLogger().warning("Point d'arène " + point.getWorld().getName() + " " + point.getBlockX() + " " + point.getBlockY() + " "
+                + point.getBlockZ() + " bouché par un bloc, un autre est pris : à déplacer (/sharenetp list, remove, add).");
+            points.remove(point);
+            arrive(sender, target, points);
+            return;
+        }
+        // Un joueur assis sur sa tête ferait refuser le passage d'un monde à l'autre
+        target.eject();
+        if (!target.teleport(point)) {
+            sender.sendMessage(message("tp-refused", "%player%", target.getName()));
+            return;
+        }
         String tpSoundText = config.getString("tpSound", "ENTITY_ENDERMAN_TELEPORT 0.3 1");
         Son tpSound = Son.lire(tpSoundText);
         if (tpSound != null) {
@@ -320,6 +348,14 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         } else if (!Son.muet(tpSoundText)) {
             getLogger().warning("Invalid 'tpSound' in config.yml: no sound played.");
         }
+    }
+
+    /** Vrai si un joueur debout tient à ce point (un tapis ou une dalle sous ses pieds ne le gêne pas). */
+    private static boolean isFree(Location point) {
+        double x = point.getX();
+        double y = point.getY();
+        double z = point.getZ();
+        return !point.getWorld().hasCollisionsIn(new BoundingBox(x - 0.29, y + 0.01, z - 0.29, x + 0.29, y + 1.79, z + 0.29));
     }
 
     /**
