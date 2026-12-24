@@ -1,5 +1,7 @@
 package org.Cry_Legende.sHAreneTP;
 
+import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
@@ -42,6 +44,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
 
     @Override
     public void onEnable() {
+        Socle.demarrer(this);
         if (!new File(getDataFolder(), "config.yml").exists()) {
             saveDefaultConfig();
         }
