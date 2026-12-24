@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Random;
+import java.util.logging.Level;
 
 /**
  * Téléporte un joueur à un point de l'arène, loin des combattants. /sharenetp est la racine d'administration ; /shatp (téléporter)
@@ -39,7 +40,8 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
 
     private static final List<String> SUBCOMMANDS = List.of("tp", "add", "list", "remove", "reload");
 
-    private final List<Point> arenaLocations = new ArrayList<>();
+    /** Remplacée en entier à chaque changement : une téléportation en cours garde la sienne. */
+    private volatile List<Point> arenaLocations = List.of();
     private final Random random = new Random();
     private volatile YamlConfiguration config = new YamlConfiguration();
     private volatile YamlConfiguration messages = new YamlConfiguration();
@@ -191,16 +193,27 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
                     (float) entry.getDouble("yaw"), (float) entry.getDouble("pitch")));
             }
         }
-        arenaLocations.clear();
-        arenaLocations.addAll(loaded);
+        arenaLocations = List.copyOf(loaded);
     }
 
-    /** Réécrit toute la section locations (numérotation reprise à 0), puis config.yml. */
-    private void saveLocations() throws IOException {
-        YamlConfiguration current = config;
+    /**
+     * Remplace les points et réécrit la section locations (numérotation reprise à 0). config.yml est relu juste avant : une option
+     * changée à la main depuis le dernier rechargement reste.
+     *
+     * @return faux si le fichier n'a pas pu être relu ou écrit (dit à l'expéditeur) : les points n'ont alors pas changé
+     */
+    private boolean saveLocations(CommandSender sender, List<Point> points) {
+        YamlConfiguration current;
+        try {
+            current = readConfig();
+        } catch (ConfigException e) {
+            getLogger().warning("config.yml illisible, point non enregistré : " + e.getMessage());
+            sender.sendMessage(message("config-unreadable"));
+            return false;
+        }
         current.set("locations", null);
         int index = 0;
-        for (Point point : arenaLocations) {
+        for (Point point : points) {
             String path = "locations." + index + ".";
             current.set(path + "world", point.world());
             current.set(path + "x", point.x());
@@ -210,7 +223,16 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             current.set(path + "pitch", (double) point.pitch());
             index++;
         }
-        current.save(new File(getDataFolder(), "config.yml"));
+        try {
+            current.save(new File(getDataFolder(), "config.yml"));
+        } catch (IOException e) {
+            getLogger().log(Level.WARNING, "config.yml non écrit", e);
+            sender.sendMessage(message("write-error"));
+            return false;
+        }
+        config = current;
+        arenaLocations = List.copyOf(points);
+        return true;
     }
 
     // ------------------------------------------------------------------ messages
@@ -397,17 +419,11 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             sender.sendMessage(message("config-unreadable"));
             return;
         }
-        arenaLocations.add(Point.of(player.getLocation()));
-        try {
-            saveLocations();
-        } catch (IOException e) {
-            arenaLocations.remove(arenaLocations.size() - 1);
-            getLogger().warning("config.yml not written: " + e.getMessage());
-            sender.sendMessage(message("write-error"));
-            return;
+        List<Point> points = new ArrayList<>(arenaLocations);
+        points.add(Point.of(player.getLocation()));
+        if (saveLocations(sender, points)) {
+            sender.sendMessage(message("add-done", "%index%", String.valueOf(points.size() - 1), "%total%", String.valueOf(points.size())));
         }
-        sender.sendMessage(message("add-done", "%index%", String.valueOf(arenaLocations.size() - 1),
-            "%total%", String.valueOf(arenaLocations.size())));
     }
 
     private void list(CommandSender sender) {
@@ -448,16 +464,11 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             sender.sendMessage(message("remove-invalid", "%max%", String.valueOf(arenaLocations.size() - 1)));
             return;
         }
-        Point removed = arenaLocations.remove(index);
-        try {
-            saveLocations();
-        } catch (IOException e) {
-            arenaLocations.add(index, removed);
-            getLogger().warning("config.yml not written: " + e.getMessage());
-            sender.sendMessage(message("write-error"));
-            return;
+        List<Point> points = new ArrayList<>(arenaLocations);
+        points.remove(index);
+        if (saveLocations(sender, points)) {
+            sender.sendMessage(message("remove-done", "%index%", String.valueOf(index), "%total%", String.valueOf(points.size())));
         }
-        sender.sendMessage(message("remove-done", "%index%", String.valueOf(index), "%total%", String.valueOf(arenaLocations.size())));
     }
 
     /**
