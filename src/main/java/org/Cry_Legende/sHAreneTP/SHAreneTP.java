@@ -31,6 +31,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Random;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 /**
@@ -44,6 +46,8 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
     /** Remplacée en entier à chaque changement : une téléportation en cours garde la sienne. */
     private volatile List<Point> arenaLocations = List.of();
     private final Random random = new Random();
+    /** Points bouchés déjà signalés depuis le dernier chargement : une ligne en console par point, pas une par arrivée. */
+    private final Set<Location> reported = ConcurrentHashMap.newKeySet();
     private volatile YamlConfiguration config = new YamlConfiguration();
     private volatile YamlConfiguration messages = new YamlConfiguration();
     // Faux si config.yml n'a pas pu être lu : add et remove refusent alors d'écrire, le fichier du serveur reste intact
@@ -181,6 +185,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             }
         }
         arenaLocations = List.copyOf(loaded);
+        reported.clear();
     }
 
     /**
@@ -338,8 +343,10 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
     /** Un point bouché depuis son enregistrement (décor, construction) est laissé pour un autre ; le dernier est pris quand même. */
     private void land(CommandSender sender, Player target, Location point, List<Location> points) {
         if (points.size() > 1 && !isFree(point)) {
-            getLogger().warning("Point d'arène " + point.getWorld().getName() + " " + point.getBlockX() + " " + point.getBlockY() + " "
-                + point.getBlockZ() + " bouché par un bloc, un autre est pris : à déplacer (/sharenetp list, remove, add).");
+            if (reported.add(point)) {
+                getLogger().warning("Point d'arène " + point.getWorld().getName() + " " + point.getBlockX() + " " + point.getBlockY() + " "
+                    + point.getBlockZ() + " bouché par un bloc, un autre est pris : à déplacer (/sharenetp list, remove, add).");
+            }
             points.remove(point);
             arrive(sender, target, points);
             return;
