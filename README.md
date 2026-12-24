@@ -20,7 +20,7 @@ Utilisé sur : **Opale**.
 
 ## Dépendances
 
-- Optionnelles : `SHWorlds`, `PhantomWorlds` (chargés avant lui pour que les mondes de l'arène existent)
+- Optionnelle : `SHWorlds` (chargé avant lui pour que les mondes de l'arène existent)
 
 ## Commandes
 
