@@ -21,6 +21,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -109,7 +110,12 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
      */
     private void dropLocationTags() throws IOException {
         Path file = getDataFolder().toPath().resolve("config.yml");
-        String text = Files.exists(file) ? Files.readString(file, StandardCharsets.UTF_8) : "";
+        String text;
+        try {
+            text = Files.exists(file) ? Files.readString(file, StandardCharsets.UTF_8) : "";
+        } catch (CharacterCodingException e) {
+            return; // pas enregistré en UTF-8 : la lecture qui suit le dit avec le remède
+        }
         String clean = withoutLocationTags(text);
         if (!clean.equals(text)) {
             Files.writeString(file, clean, StandardCharsets.UTF_8, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
