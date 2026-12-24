@@ -34,7 +34,6 @@ points-les-plus-eloignes: 3
 list-max-lines: 50
 locations:
   '0':
-    ==: org.bukkit.Location
     world: world
     x: 0.5
     y: 64.0
@@ -42,7 +41,6 @@ locations:
     pitch: 0.0
     yaw: 0.0
   '1':
-    ==: org.bukkit.Location
     world: world
     x: 20.5
     y: 64.0
@@ -50,7 +48,6 @@ locations:
     pitch: 0.0
     yaw: 90.0
   '2':
-    ==: org.bukkit.Location
     world: world
     x: -20.5
     y: 64.0

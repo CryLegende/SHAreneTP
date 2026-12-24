@@ -4,7 +4,7 @@ main: org.Cry_Legende.sHAreneTP.SHAreneTP
 api-version: '1.21'
 author: Cry_Legende
 softdepend: [SHWorlds, PhantomWorlds]
-description: Téléporte un joueur à un point au hasard de l'arène parmi une liste de points.
+description: Téléporte un joueur à un point de l'arène, loin des joueurs qui s'y trouvent, parmi une liste de points.
 
 commands:
   sharenetp:

@@ -1,9 +1,9 @@
 package org.Cry_Legende.sHAreneTP;
 
+import org.Cry_Legende.socle.Couleurs;
 import org.Cry_Legende.socle.FichierConfig;
 import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -26,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -51,47 +52,33 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
     @Override
     public void onEnable() {
         Socle.demarrer(this);
-        if (!new File(getDataFolder(), "config.yml").exists()) {
-            saveDefaultConfig();
-        }
         // Un fichier illisible n'est jamais réécrit : add et remove restent désactivés tant que config.yml l'est
         try {
             config = readConfig();
             loadLocations();
         } catch (ConfigException e) {
             configReadable = false;
-            getLogger().severe("config.yml unreadable (" + e.getMessage() + "). Fix the file then run /sharenetp reload; add and remove are disabled until then.");
+            getLogger().severe("config.yml illisible (" + e.getMessage() + ") : corrigez-le puis faites /sharenetp reload. D'ici là, aucun point, et add et remove sont refusés.");
         }
         try {
             messages = readMessages();
         } catch (ConfigException e) {
-            getLogger().severe("messages.yml unreadable (" + e.getMessage() + "). Jar texts used until the file is fixed.");
+            getLogger().severe("messages.yml illisible (" + e.getMessage() + ") : textes livrés avec le plugin en attendant.");
             messages = jarMessages();
         }
-        if (getCommand("sharenetp") != null) {
-            getCommand("sharenetp").setExecutor(this);
-            getCommand("sharenetp").setTabCompleter(this);
-        }
+        getCommand("sharenetp").setExecutor(this);
+        getCommand("sharenetp").setTabCompleter(this);
     }
 
     // ------------------------------------------------------------------ fichiers
 
-    /** Fichier illisible : nom du fichier et erreur sur une seule ligne. */
+    /** Fichier illisible : son nom, et la ligne et le problème en message. */
     private static final class ConfigException extends Exception {
         final String file;
 
         ConfigException(String file, Exception cause) {
-            super(summary(cause), cause);
+            super(cause.getCause() instanceof InvalidConfigurationException detail ? detail.getMessage() : cause.getMessage(), cause);
             this.file = file;
-        }
-
-        private static String summary(Exception error) {
-            // FichierConfig met le nom du fichier devant l'erreur YAML : seule l'erreur d'origine est gardée
-            Throwable cause = error instanceof InvalidConfigurationException && error.getCause() != null
-                ? error.getCause() : error;
-            String text = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
-            text = text.replaceAll("[\\s&§]+", " ").strip();
-            return text.length() > 200 ? text.substring(0, 200) + "..." : text;
         }
     }
 
@@ -186,7 +173,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
                 ConfigurationSection entry = section.getConfigurationSection(key);
                 String world = entry == null ? null : entry.getString("world");
                 if (world == null || world.isBlank() || !entry.isSet("x") || !entry.isSet("y") || !entry.isSet("z")) {
-                    getLogger().warning("locations." + key + " ignored: world, x, y and z are needed.");
+                    getLogger().warning("config.yml, locations." + key + " : world, x, y et z sont obligatoires, point laissé de côté.");
                     continue;
                 }
                 loaded.add(new Point(world, entry.getDouble("x"), entry.getDouble("y"), entry.getDouble("z"),
@@ -245,7 +232,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         for (int i = 0; i + 1 < placeholders.length; i += 2) {
             text = text.replace(placeholders[i], placeholders[i + 1]);
         }
-        return ChatColor.translateAlternateColorCodes('&', text);
+        return Couleurs.codes(text);
     }
 
     private boolean can(CommandSender sender, String sub) {
@@ -284,7 +271,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             rest = new String[0];
         } else if (SUBCOMMANDS.contains(first)) {
             sub = first;
-            rest = java.util.Arrays.copyOfRange(args, 1, args.length);
+            rest = Arrays.copyOfRange(args, 1, args.length);
         } else if (used.equals("shatp") && args.length > 0) {
             // Ancienne commande, utilisée en console par le PNJ de l'arène : /shatp <joueur>
             sub = "tp";
@@ -368,7 +355,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         if (tpSound != null) {
             tpSound.jouer(target);
         } else if (!Son.muet(tpSoundText)) {
-            getLogger().warning("Invalid 'tpSound' in config.yml: no sound played.");
+            getLogger().warning("config.yml, tpSound : son inconnu « " + tpSoundText + " », aucun son joué.");
         }
     }
 
@@ -482,7 +469,7 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             newConfig = readConfig();
             newMessages = readMessages();
         } catch (ConfigException e) {
-            getLogger().warning("Reload cancelled, " + e.file + " unreadable: " + e.getMessage());
+            getLogger().warning("Rechargement annulé, " + e.file + " illisible : " + e.getMessage());
             sender.sendMessage(message("reload-error", "%file%", e.file, "%error%", e.getMessage()));
             return;
         }
@@ -513,5 +500,4 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
         }
         return List.of();
     }
-
 }
