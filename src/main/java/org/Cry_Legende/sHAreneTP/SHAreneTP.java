@@ -293,7 +293,8 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
             sender.sendMessage(message("no-points"));
             return;
         }
-        Player target = Bukkit.getServer().getPlayer(args[0]);
+        // Le pseudo entier : un début de pseudo enverrait quelqu'un d'autre dans l'arène
+        Player target = Bukkit.getPlayerExact(args[0]);
         if (target == null) {
             sender.sendMessage(message("player-not-found", "%player%", args[0]));
             return;

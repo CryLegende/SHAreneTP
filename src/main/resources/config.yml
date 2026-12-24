@@ -4,7 +4,7 @@
 # /shatp <joueur> en console.
 #
 # Commandes (racine d'administration /sharenetp, console comprise sauf add) :
-#   /sharenetp tp <joueur>        Téléporte le joueur à un point au hasard (alias : /shatp <joueur>).
+#   /sharenetp tp <joueur>        Téléporte le joueur, pseudo entier, à un des points les plus loin des combattants (alias : /shatp <joueur>).
 #   /sharenetp add                Ajoute votre position aux points de l'arène (alias : /shatpadd).
 #   /sharenetp list               Liste les points numérotés.
 #   /sharenetp remove <numéro>    Retire un point ; les numéros suivants reculent d'un cran.

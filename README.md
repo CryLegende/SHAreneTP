@@ -28,7 +28,7 @@ Racine d'administration `/sharenetp` (console comprise sauf `add`). Sans argumen
 
 | Commande | Alias | Description | Permission |
 |---|---|---|---|
-| `/sharenetp tp <joueur>` | `/shatp <joueur>` | Téléporte le joueur à un point au hasard de l'arène. Le PNJ de l'arène lance `shatp <joueur>` en console. | `sharenetp.admin.tp` |
+| `/sharenetp tp <joueur>` | `/shatp <joueur>` | Téléporte le joueur (pseudo entier) à un point de l'arène, au hasard parmi les plus loin des combattants. Le PNJ de l'arène lance `shatp <joueur>` en console. | `sharenetp.admin.tp` |
 | `/sharenetp add` | `/shatpadd` | Ajoute la position du joueur aux points de l'arène. | `sharenetp.admin.add` |
 | `/sharenetp list` | — | Liste les points numérotés. | `sharenetp.admin.list` |
 | `/sharenetp remove <numéro>` | — | Retire un point ; les numéros suivants reculent d'un cran. | `sharenetp.admin.remove` |
