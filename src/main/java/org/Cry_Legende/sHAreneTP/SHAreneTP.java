@@ -21,6 +21,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -97,12 +100,30 @@ public class SHAreneTP extends JavaPlugin implements TabExecutor {
     private YamlConfiguration readConfig() throws ConfigException {
         YamlConfiguration loaded;
         try {
+            dropLocationTags();
             loaded = FichierConfig.charger(this, "config.yml", "locations");
         } catch (IOException | InvalidConfigurationException e) {
             throw new ConfigException("config.yml", e);
         }
         loaded.setDefaults(new YamlConfiguration());
         return loaded;
+    }
+
+    /**
+     * Points écrits par les premières versions : leur ligne {@code ==: org.bukkit.Location} fait chercher le monde à Bukkit dès la
+     * lecture, et le point est perdu si ce monde n'est pas encore chargé. Elle est retirée du fichier une fois pour toutes.
+     */
+    private void dropLocationTags() throws IOException {
+        Path file = getDataFolder().toPath().resolve("config.yml");
+        String text = Files.exists(file) ? Files.readString(file, StandardCharsets.UTF_8) : "";
+        String clean = withoutLocationTags(text);
+        if (!clean.equals(text)) {
+            Files.writeString(file, clean, StandardCharsets.UTF_8, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
+        }
+    }
+
+    static String withoutLocationTags(String text) {
+        return text.replaceAll("(?m)^[ \\t]*==:[ \\t]*org\\.bukkit\\.Location[ \\t]*\\r?\\n", "");
     }
 
     private YamlConfiguration jarMessages() {
